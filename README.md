@@ -53,6 +53,12 @@ No computador as teclas da versão Python também funcionam: espaço, `+`/`-`, `
 Ao mudar arquivos depois, suba a versão em `sw.js` (`ascii-split-v1` → `v2`) para os celulares
 que instalaram o app baixarem a atualização.
 
+### Publicar na Vercel
+
+Importe o repositório na Vercel com **Framework Preset: Other** e sem comando de build. O
+`vercel.json` e o `.vercelignore` já cuidam disso: a pasta `python/` fica de fora, senão a Vercel
+tenta montar um servidor Python e falha com "Nenhum ponto de entrada Python encontrado".
+
 ### Testar no computador
 
 ```bash
