@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Câmera, foto ou vídeo viram arte ASCII em tempo real, com rastreio de movimento, mosaico de efeitos e o código rodando na tela.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>ASCII SPLIT</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" width="720" height="1280" aria-label="Arte ASCII ao vivo"></canvas>
+  <div id="flash"></div>
+</main>
+
+<nav id="bar" aria-label="Controles">
+  <div class="row main">
+    <button data-a="cam" id="bCam" title="câmera (toque de novo para trocar frontal/traseira)">CAM</button>
+    <button data-a="file" title="abrir imagem ou vídeo">ARQ</button>
+    <button data-a="rec" id="bRec" class="rec" title="gravar 1 minuto (v)">● REC</button>
+    <button data-a="shot" title="salvar print (s)">FOTO</button>
+    <button data-a="pause" id="bPause" title="pausar (espaço)">II</button>
+  </div>
+  <div class="row opts">
+    <button data-a="mode" id="bMode" title="modo de cor (c)">COR</button>
+    <button data-a="looser" title="menos caracteres (-)">A−</button>
+    <button data-a="denser" title="mais caracteres = mais detalhe (+)">A+</button>
+    <button data-a="invert" id="bInv" title="inverter (i)">INV</button>
+    <button data-a="bg" id="bBg" title="fundo colorido (b)">FUNDO</button>
+    <button data-a="edges" id="bEdge" title="realce de bordas (e)">BORDA</button>
+    <button data-a="glow" id="bGlow" title="brilho / bloom (g)">GLOW</button>
+    <button data-a="reboot" title="reiniciar o boot (r)">BOOT</button>
+    <button data-a="full" title="tela cheia (f)">TELA</button>
+  </div>
+</nav>
+
+<section id="start">
+  <pre class="logo">+------------------------------+
+|   A S C I I  //  S P L I T   |
++------------------------------+</pre>
+  <p>Câmera, foto ou vídeo viram arte ASCII em tempo real: cada caractere é escolhido pela forma, com rastreio de movimento, mosaico de efeitos e o código rodando embaixo.</p>
+  <div class="choices">
+    <button id="startCam">[ CÂMERA FRONTAL ]</button>
+    <button id="startBack">[ CÂMERA TRASEIRA ]</button>
+    <button id="startFile">[ IMAGEM OU VÍDEO ]</button>
+  </div>
+  <label class="check"><input type="checkbox" id="autoRec"> gravar o primeiro minuto automaticamente (vídeo 9:16)</label>
+  <p id="startMsg" class="msg" role="status"></p>
+  <p class="hint">Dica: no celular, abrir os dedos sobre a arte aumenta o detalhe. Instale pelo menu do navegador ("Adicionar à tela inicial") para usar em tela cheia.</p>
+</section>
+
+<div id="sheet" hidden>
+  <div class="box">
+    <div id="sheetMedia"></div>
+    <p id="sheetInfo"></p>
+    <div class="row">
+      <button id="sheetSave">[ SALVAR / COMPARTILHAR ]</button>
+      <button id="sheetClose">[ FECHAR ]</button>
+    </div>
+  </div>
+</div>
+<div id="toast" hidden role="status"></div>
+<input type="file" id="file" accept="image/*,video/*" hidden>
+
+<script src="vendor/mp4-muxer.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

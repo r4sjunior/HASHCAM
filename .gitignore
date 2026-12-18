@@ -1,0 +1,18 @@
+# gravações e prints gerados pela versão Python
+python/gravacoes/
+*.mp4
+*.avi
+*.mov
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# sistema / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
