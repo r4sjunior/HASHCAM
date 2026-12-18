@@ -668,6 +668,8 @@ function vertical() {
 // ================================================================ gravação (WebCodecs + mp4-muxer)
 
 const REC_FPS = 30;
+// O vídeo salvo tem que ficar abaixo de 10 MB: 60 s x 1,1 Mbps ~ 8,3 MB (folga para o contêiner MP4).
+const REC_MAX_MB = 10, REC_BITRATE = 1.1e6;
 let rec = null, recSeconds = 60;
 const AVC = {};   // configuração do codificador por tamanho, verificada uma vez (a checagem é lenta)
 function pickAvc(W, H) {
@@ -675,8 +677,11 @@ function pickAvc(W, H) {
   if (!AVC[key]) AVC[key] = (async () => {
     if (!window.VideoEncoder || !window.Mp4Muxer) return null;
     for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.42001f']) {
-      const cfg = { codec, width: W, height: H, bitrate: 10e6, framerate: REC_FPS, avc: { format: 'avc' } };
-      try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) { /* próximo */ }
+      // taxa constante primeiro (o tamanho final fica previsível); senão, variável com a mesma meta
+      for (const bitrateMode of ['constant', 'variable']) {
+        const cfg = { codec, width: W, height: H, bitrate: REC_BITRATE, bitrateMode, framerate: REC_FPS, avc: { format: 'avc' } };
+        try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) { /* próximo */ }
+      }
     }
     return null;
   })();
@@ -697,7 +702,7 @@ async function startRec() {
     rec = { kind: 'wc', t0: performance.now(), muxer, enc, n: 0, last: -1, key: 0, get failed() { return failed; } };
   } else if (window.MediaRecorder) {
     const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
-    const chunks = [], mr = new MediaRecorder(VC.captureStream(REC_FPS), { mimeType: mime || undefined, videoBitsPerSecond: 10e6 });
+    const chunks = [], mr = new MediaRecorder(VC.captureStream(REC_FPS), { mimeType: mime || undefined, videoBitsPerSecond: REC_BITRATE });
     mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     mr.onstop = () => { const type = mr.mimeType || mime || 'video/webm'; showResult(new Blob(chunks, { type }), type.includes('mp4') ? 'mp4' : 'webm'); };
     mr.start(1000);
@@ -713,7 +718,7 @@ function feedRec() {
   // atrasar, vagas ficam vazias mas o vídeo mantém o tempo real
   const slot = Math.floor((performance.now() - r.t0) / 1000 * REC_FPS);
   if (slot <= r.last || slot >= recSeconds * REC_FPS || r.enc.encodeQueueSize >= 6) return;
-  const key = r.last < 0 || slot - r.key >= REC_FPS;
+  const key = r.last < 0 || slot - r.key >= REC_FPS * 2;   // quadro-chave a cada 2 s (economiza bits)
   const f = new VideoFrame(vertical(), { timestamp: Math.round(slot * 1e6 / REC_FPS), duration: Math.round(1e6 / REC_FPS) });
   r.enc.encode(f, { keyFrame: key });
   f.close();
@@ -765,6 +770,7 @@ function showResult(blob, ext) {
   box.appendChild(el);
   $('sheetInfo').textContent = `${result.name}  ·  ${(blob.size / 1048576).toFixed(1)} MB`;
   $('sheet').hidden = false;
+  if (ext !== 'png' && blob.size > REC_MAX_MB * 1048576) toast(`atenção: o vídeo passou de ${REC_MAX_MB} MB neste aparelho`);
 }
 async function saveResult() {
   if (!result) return;

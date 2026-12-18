@@ -1,6 +1,6 @@
 // Cache do app para abrir sem internet depois da primeira visita.
 // Ao mudar qualquer arquivo, suba a versão para o celular baixar de novo.
-const VERSION = 'ascii-split-v2';
+const VERSION = 'ascii-split-v3';
 const FILES = [
   './', 'index.html', 'css/style.css', 'js/engine.js', 'js/app.js', 'vendor/mp4-muxer.min.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
